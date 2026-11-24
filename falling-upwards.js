@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+const EN = document.documentElement.lang === 'en', say = (fr, en) => (EN ? en : fr);   // the painting speaks the page's language
 
 const ASPECT = 1672 / 941;
 const LOOP = 110;
@@ -870,7 +871,7 @@ function makeAudio() {
 function toggleSound(on) {
   if (!audio) { audio = makeAudio(); if (!audio) return; audio.setStage(stageOf(T), true); }
   audio.enable(on);
-  if (soundBtn) { soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); soundBtn.textContent = on ? 'Chut' : 'Écoute'; }
+  if (soundBtn) { soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); soundBtn.textContent = on ? say('Chut', 'Hush') : say('Écoute', 'Listen'); }
 }
 
 /* ---------------------------------------------------------------- timeline */
@@ -1421,7 +1422,7 @@ dots.forEach((d) => d.addEventListener('click', () => { jumpTo = STAGE_START[par
 async function enableFace(quiet) {
   if (face.loading || face.on || !navigator.mediaDevices) return;
   face.loading = true; face.wanted = true;
-  if (faceBtn) faceBtn.textContent = 'Un instant';
+  if (faceBtn) faceBtn.textContent = say('Un instant', 'One moment');
   try {
     if (!face.detector) {
       const mod = await import('/regard/regard.mjs');
@@ -1436,20 +1437,20 @@ async function enableFace(quiet) {
     video.setAttribute('playsinline', ''); video.muted = true; video.srcObject = stream;
     await video.play();
     face.video = video; face.stream = stream; face.on = true; face.seen = -10;
-    if (faceBtn) { faceBtn.textContent = 'Elle te voit'; faceBtn.setAttribute('aria-pressed', 'true'); }
-    if (hint && !quiet) { hint.textContent = 'Elle te voit \u00b7 Approche, elle s\u2019ouvre'; hint.classList.add('show'); hintTimer = performance.now() / 1000 + 6; }
+    if (faceBtn) { faceBtn.textContent = say('Elle te voit', 'She sees you'); faceBtn.setAttribute('aria-pressed', 'true'); }
+    if (hint && !quiet) { hint.textContent = say('Elle te voit \u00b7 Approche, elle s\u2019ouvre', 'She sees you \u00b7 Come closer, she opens'); hint.classList.add('show'); hintTimer = performance.now() / 1000 + 6; }
     faceLoop();
   } catch (e) {
     face.on = false; face.wanted = false;
-    if (faceBtn) { faceBtn.textContent = 'Regarde-moi'; faceBtn.setAttribute('aria-pressed', 'false'); }
-    if (hint && !quiet) { hint.textContent = 'Tant pis, elle t\u2019attendra'; hint.classList.add('show'); hintTimer = performance.now() / 1000 + 4; }
+    if (faceBtn) { faceBtn.textContent = say('Regarde-moi', 'Look at me'); faceBtn.setAttribute('aria-pressed', 'false'); }
+    if (hint && !quiet) { hint.textContent = say('Tant pis, elle t\u2019attendra', 'Too bad, she will wait for you'); hint.classList.add('show'); hintTimer = performance.now() / 1000 + 4; }
   } finally { face.loading = false; }
 }
 function disableFace(keepWanted) {
   face.on = false; if (!keepWanted) face.wanted = false;
   if (face.stream) { for (const t of face.stream.getTracks()) t.stop(); face.stream = null; }
   if (face.video) { face.video.srcObject = null; face.video = null; }
-  if (faceBtn) { faceBtn.textContent = 'Regarde-moi'; faceBtn.setAttribute('aria-pressed', 'false'); }
+  if (faceBtn) { faceBtn.textContent = say('Regarde-moi', 'Look at me'); faceBtn.setAttribute('aria-pressed', 'false'); }
 }
 function faceSleep(asleep) {
   if (asleep) { if (face.on) disableFace(true); }
@@ -1481,7 +1482,7 @@ if (soundBtn) soundBtn.addEventListener('click', () => toggleSound(!audioOn()));
 function syncPause() {
   if (!pauseBtn) return;
   pauseBtn.dataset.paused = String(paused);
-  const label = paused ? 'Reprends' : 'Un instant';
+  const label = paused ? say('Reprends', 'Go on') : say('Un instant', 'One moment');
   pauseBtn.setAttribute('aria-label', label); pauseBtn.title = label;
 }
 if (pauseBtn) pauseBtn.addEventListener('click', () => { paused = !paused; syncPause(); });
@@ -1530,7 +1531,7 @@ async function start() {
   if (T >= 100.3 && T < 105) showFlood(0.3);
   if (pauseBtn) { pauseBtn.hidden = false; syncPause(); }
   if (hint) {
-    hint.textContent = isTouch ? 'Cherche-la du pouce, elle n\u2019est que là où tu touches · Penche-toi, la lumière glisse' : 'Cherche-la, elle n\u2019est que là où tu regardes · Touche le vert, elle n\u2019appelle que toi';
+    hint.textContent = isTouch ? say('Cherche-la du pouce, elle n\u2019est que là où tu touches · Penche-toi, la lumière glisse', 'Find her with your thumb, she is only where you touch · Lean in, the light slides') : say('Cherche-la, elle n\u2019est que là où tu regardes · Touche le vert, elle n\u2019appelle que toi', 'Find her, she is only where you look · Touch the green, she calls no one but you');
     setTimeout(() => { hint.classList.add('show'); hintTimer = performance.now() / 1000 + 6; }, T < 1 ? 9500 : 2200);
   }
   pointer.lastMove = performance.now() / 1000;

@@ -35,10 +35,12 @@
 
   /* ---------------------------------------------------------------- the words: French, and English where the hand is */
   const flips = [];
-  for (const el of document.querySelectorAll('[data-en]')) {
-    const fr = el.textContent, en = el.dataset.en;
+  // on the French page the other words wait in data-en; on the English page they wait in data-fr
+  for (const el of document.querySelectorAll('[data-en], [data-fr]')) {
+    const fr = el.textContent, en = el.dataset.en || el.dataset.fr;
     if (!en || en === fr) continue;
-    flips.push({ el, fr, en, state: 'fr', from: fr, to: fr, t0: 0, dur: 0, rect: null, lastSet: fr, seed: Math.random() * 1000 });
+    const away = el.dataset.en ? 'en' : 'fr', home = away === 'en' ? 'fr' : 'en';
+    flips.push({ el, fr, en, home, away, state: 'fr', from: fr, to: fr, t0: 0, dur: 0, rect: null, lastSet: fr, seed: Math.random() * 1000 });
   }
   for (const el of document.querySelectorAll('[data-alt]')) {
     const wordEls = Array.from(el.querySelectorAll('.title-word'));
@@ -81,7 +83,7 @@
       if (want !== f.state) {
         f.state = want; f.from = f.lastSet; f.to = want === 'en' ? f.en : f.fr;
         f.t0 = now; f.dur = clamp(0.35 + Math.max(f.from.length, f.to.length) * 0.012, 0.45, 1.1);
-        if (!f.noLang) f.el.setAttribute('lang', want);
+        if (!f.noLang) f.el.setAttribute('lang', want === 'en' ? f.away : f.home);
       }
     }
   }
