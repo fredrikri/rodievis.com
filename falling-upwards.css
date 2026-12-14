@@ -21,6 +21,7 @@
 .canvas-controls { left: 0; right: 0; transform: none; padding: 0 14px; flex-direction: column; gap: 12px; }
 .canvas-buttons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 .archive-cue span[data-en], .archive-cue span[data-fr] { font-size: inherit; }
+@media (max-width: 350px) { .archive-heading { gap: 12px; } .archive h2, .archive-note { letter-spacing: .12em; white-space: nowrap; } }
 .artwork-stages { display: flex; justify-content: center; gap: 2px; }
 .artwork-stage {
   display: grid;
@@ -146,6 +147,11 @@ figcaption span:last-child { font-family: "Jost", Helvetica, Arial, sans-serif; 
 }
 #viewer-title::before { clip-path: inset(0 0 61% 0); }
 #viewer-title::after { clip-path: inset(67% 0 0 0); }
+/* it stays on one line: on a narrow screen it is set as large as the longest of the names allows, so all of them match */
+.viewer-header { container-type: inline-size; }
+.viewer-close { flex-shrink: 0; }
+#viewer-title { white-space: nowrap; font-size: min(26px, calc((100vw - 194px) / 11.3)); }
+@supports (width: 1cqw) { #viewer-title { font-size: min(26px, calc((100cqw - 112px) / 11.3)); } }
 
 @media (max-width: 600px) {
   .title-word { font-size: 16vw; }
@@ -155,7 +161,7 @@ figcaption span:last-child { font-family: "Jost", Helvetica, Arial, sans-serif; 
 .title-card.flood { gap: 0; }
 .title-card.flood .title-word { font-size: clamp(46px, 8vw, 160px); text-shadow: 0 0 40px rgb(0 0 0 / 45%); }
 .title-card.flood .title-words { column-gap: clamp(16px, 3vw, 64px); }
-@media (max-width: 600px) { .title-card.flood .title-word { font-size: 17vw; } }
+@media (max-width: 600px) { .title-card.flood .title-word { font-size: 15.8vw; } }
 @media (prefers-reduced-motion: reduce) { .title-card { display: none; } }
 
 /* the entrance: the three bands knock into place from both sides, the tracking tightens, the last letter turns round */
