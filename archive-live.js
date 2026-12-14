@@ -759,14 +759,14 @@
       v.rect = v.fromRect ? to.map((x, i) => lerp(v.fromRect[i], x, m)) : to;
       [w, h] = lay(v.rect);
       print(w, h, blank.dry, v.wet ? blank.wet : blank.dry, [0, 0, 1, 1], BED, now, { P: 0.5, seed: v.seed, fade: v.wet ? 1 : smooth((now - v.t0) / 0.16) });
-      if (m >= 1 && tex && (v.wet || now - v.t0 > 0.1)) { v.phase = 'develop'; v.sim = createBath(v.wet); v.simT = v.wet ? 1.25 : 0; v.acc = 0; }
+      if (m >= 1 && tex && (v.wet || now - v.t0 > 0.1)) { v.phase = 'develop'; v.t0 = now; v.sim = createBath(v.wet); v.simT = v.wet ? 1.25 : 0; v.acc = 0; }
       else if (now - v.t0 > 2.5 || (p.full && p.full.failed)) { dropPrint(); return; }
     } else if (v.phase === 'develop') {
       v.rect = to || v.rect;
       [w, h] = lay(v.rect);
       v.acc = Math.min(v.acc + dt * QUICK, 0.3);
       while (v.acc >= STEP && v.simT < DEV) { stir(v, tex, [0, 0, 1, 1], v.rect[2] / v.rect[3]); v.acc -= STEP; }
-      const P = clamp(v.simT / DEV, 0, 1);
+      const P = now - v.t0 > 3 ? 1 : clamp(v.simT / DEV, 0, 1);        // on a slow machine the picture is not kept waiting
       print(w, h, tex, v.sim.read.texture, [0, 0, 1, 1], BED, now, { P, seed: v.seed });
       if (P >= 1) { v.sim.dispose(); v.sim = null; v.phase = 'done'; v.t0 = now; }
     } else if (v.phase === 'done') {                     // the print is whole: the real picture takes over underneath
