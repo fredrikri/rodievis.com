@@ -8,6 +8,7 @@
   const count = document.getElementById('viewer-count');
   let current = 0;
   let opener = null;
+  const tell = (name, detail) => viewer.dispatchEvent(new CustomEvent(name, { detail }));
 
   function show(index) {
     current = (index + links.length) % links.length;
@@ -26,15 +27,21 @@
       show(index);
       viewer.showModal();
       document.body.classList.add('viewer-open');
+      tell('viewer:open', { link });
     });
   });
+  function step(by) {
+    const from = links[current];
+    show(current + by);
+    tell('viewer:step', { from, link: links[current] });
+  }
   viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
-  document.getElementById('viewer-previous').addEventListener('click', () => show(current - 1));
-  document.getElementById('viewer-next').addEventListener('click', () => show(current + 1));
+  document.getElementById('viewer-previous').addEventListener('click', () => step(-1));
+  document.getElementById('viewer-next').addEventListener('click', () => step(1));
   viewer.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      show(current + (event.key === 'ArrowRight' ? 1 : -1));
+      step(event.key === 'ArrowRight' ? 1 : -1);
     }
   });
   viewer.addEventListener('click', (event) => {

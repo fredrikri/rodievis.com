@@ -20,6 +20,7 @@
 .canvas.quiet { cursor: none; }
 .canvas-controls { left: 0; right: 0; transform: none; padding: 0 14px; flex-direction: column; gap: 12px; }
 .canvas-buttons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.archive-cue span[data-en], .archive-cue span[data-fr] { font-size: inherit; }
 .artwork-stages { display: flex; justify-content: center; gap: 2px; }
 .artwork-stage {
   display: grid;
@@ -216,12 +217,19 @@ figcaption span:last-child { font-family: "Jost", Helvetica, Arial, sans-serif; 
 
 /* the rest of the page, in the same dark */
 .archive-inner { position: relative; z-index: 1; }
-.archive-live { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; visibility: hidden; }
+/* the photos: four across where there is room, a dark frame until each one has come up in its bath, then the photo itself, whole */
+@media (min-width: 1101px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(26px, 2.4vw, 44px) clamp(14px, 1.4vw, 28px); } }
 .archive.live .photo-link { background: #171a16; }
-.archive.live .photo-link img { opacity: 0; }
+.archive.live .photo-link:not(.fixed) img { opacity: 0; }
 .archive.live .photo-link:hover img { filter: none; }
+.archive.live .photo-expand { display: none; }
+.photo-live, .viewer-live { position: absolute; display: block; pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+.photo-live { inset: 0; width: 100%; height: 100%; }
+.viewer-live { left: 0; top: 0; width: 0; height: 0; }
+.photo-live.on, .viewer-live.on { opacity: 1; transition: none; }
+.viewer.printing .viewer-image { object-position: -9999px 0; }
 .footnote-live { display: block; margin: -10px auto 0; width: 300px; height: 60px; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .footnote-live, .archive-live { display: none; } }
+@media (prefers-reduced-motion: reduce) { .footnote-live, .photo-live, .viewer-live { display: none; } }
 
 /* when the painting stays still */
 .canvas.still .artwork-stages, .canvas.still .artwork-hint, .canvas.still .sound-toggle, .canvas.still .motion-toggle, .canvas.still .title-card { display: none; }
